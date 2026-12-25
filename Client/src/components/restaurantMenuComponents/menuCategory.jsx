@@ -10,7 +10,7 @@ function MenuCategory({ categories, onCategoryClick }) {
       {categories.map((category, index) => (
         <button
           key={index}
-          onClick={() => onCategoryClick(category.id)}
+          onClick={() => onCategoryClick(category._id)}
           className="text-secondary hover:text-on-surface hover:underline hover:-mt-1 decoration-on-surface"
         >
           {category.name}

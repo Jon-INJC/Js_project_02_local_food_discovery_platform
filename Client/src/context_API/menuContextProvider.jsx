@@ -8,16 +8,20 @@ const MenuContext = createContext();
 export function MenuProvider({ children }) {
   const { restaurant } = useContext(RestaurantContext);
   const [menuItems, setMenuItems] = useState([]);
+  const [likeCount, setLikeCount] = useState(0);
+  const [todaysSpecial, setTodaysSpecial] = useState(null);
   const [loading, setLoading] = useState(true);
 
   const fetchMenuItems = async () => {
-    const restaurantId = Array.isArray(restaurant) ? restaurant[0]?.id : restaurant?.id;
+    const restaurantId = restaurant?._id;
     if (!restaurantId) return;
 
     setLoading(true);
     try {
-      const items = await getRestaurantMenuItems(restaurantId);
-      setMenuItems(items || []);
+      const response = await getRestaurantMenuItems(restaurantId);
+      setMenuItems(response.items || []);
+      setLikeCount(response.totalLikes || 0);
+      setTodaysSpecial(response.todaySpecial || null);
     } catch (err) {
       console.error("Failed to load menu items:", err);
     } finally {
@@ -30,7 +34,18 @@ export function MenuProvider({ children }) {
   }, [restaurant]);
 
   return (
-    <MenuContext.Provider value={{ menuItems, setMenuItems, loading, refetchMenu: fetchMenuItems }}>
+    <MenuContext.Provider
+      value={{
+        menuItems,
+        setMenuItems,
+        likeCount,
+        setLikeCount,
+        todaysSpecial,
+        setTodaysSpecial,
+        loading,
+        refetchMenu: fetchMenuItems,
+      }}
+    >
       {children}
     </MenuContext.Provider>
   );

@@ -16,7 +16,7 @@ function RegStep2() {
 
   const handleNext = async () => {
     const isValid = await trigger([
-      "restaurantLogo",
+      "logo",
       "coverImage",
       "email",
       "phone",
@@ -58,7 +58,7 @@ function RegStep2() {
               with a transparent background.
             </p>
             <Controller
-              name="restaurantLogo"
+              name="logo"
               control={control}
               rules={{ required: "Restaurant Logo Is Required" }}
               render={({ field }) => (

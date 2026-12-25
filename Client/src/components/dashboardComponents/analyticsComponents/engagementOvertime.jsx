@@ -6,17 +6,8 @@ import Skeleton from "react-loading-skeleton";
 function transformAnalyticsData(events) {
   if (!events || events.length === 0) return [];
 
-  // 1. Filter events from the last 30 days
-  const thirtyDaysAgo = new Date();
-  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-  const filteredEvents = events.filter((event) => {
-    const eventDate = new Date(event.createdAt);
-    return eventDate >= thirtyDaysAgo;
-  });
-
   // 2. Aggregate counts by formatted date string (e.g., "Sep 1")
-  const groupedByDate = filteredEvents.reduce((acc, event) => {
+  const groupedByDate = events.reduce((acc, event) => {
     const dateObj = new Date(event.createdAt);
 
     // Key for grouping chronologically (e.g., "2026-09-01")

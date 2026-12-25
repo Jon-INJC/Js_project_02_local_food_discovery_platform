@@ -58,6 +58,14 @@ function Explore() {
   }, [restaurantIds]);
 
   useEffect(() => {
+    const hasSearch = Boolean(query.trim() || category.trim());
+    if (!hasSearch) {
+      setSearchResults([]);
+      setError("");
+      setTitle("Featured Restaurants");
+      return;
+    }
+
     let cancelled = false;
 
     async function fetchRestaurants() {
@@ -65,22 +73,14 @@ function Explore() {
       setError("");
 
       try {
-        const data =
-          (query.trim() || category) &&
-          (await searchRestaurants({ query, category }));
-
+        const data = await searchRestaurants({ query, category });
         if (cancelled) return;
 
-        setSearchResults(data);
-
-        setTitle(
-          query.trim() || category ? "Search Results" : "Featured Restaurants",
-        );
+        setSearchResults(Array.isArray(data) ? data : []);
+        setTitle("Search Results");
       } catch (error) {
         if (cancelled) return;
-
         console.error("Failed to fetch restaurants:", error);
-
         setSearchResults([]);
         setError("Unable to load restaurants. Please try again.");
       } finally {
@@ -140,15 +140,20 @@ function Explore() {
                 </div>
 
                 <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4">
-                  {searchResults.map((restaurant) => (
-                    <RestaurantDisplay
-                      key={restaurant.id}
-                      restaurant={restaurant}
-                      onClick={() => {
-                        navigation(`/menu/${encodeURIComponent(restaurant.id)}/${encodeURIComponent(restaurant.name)}`);
-                      }}
-                    />
-                  ))}
+                  {searchResults.map((restaurant) => {
+                    const id = restaurant._id ?? restaurant.id;
+                    return (
+                      <RestaurantDisplay
+                        key={id}
+                        restaurant={restaurant}
+                        onClick={() => {
+                          navigation(
+                            `/menu/${encodeURIComponent(id)}/${encodeURIComponent(restaurant.name)}`,
+                          );
+                        }}
+                      />
+                    );
+                  })}
                 </div>
               </div>
             )
@@ -175,7 +180,9 @@ function Explore() {
                     key={restaurant.id}
                     restaurant={restaurant}
                     onClick={() => {
-                      navigation(`/menu/${encodeURIComponent(restaurant.id)}/${encodeURIComponent(restaurant.name)}`);
+                      navigation(
+                        `/menu/${encodeURIComponent(restaurant.id)}/${encodeURIComponent(restaurant.name)}`,
+                      );
                     }}
                   />
                 ))}

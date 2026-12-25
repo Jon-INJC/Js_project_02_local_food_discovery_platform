@@ -1,6 +1,6 @@
 export async function getReviewsByRestaurantId(id) {
   const response = await fetch(
-    `http://localhost:3000/reviews?restaurantId=${id}`,
+    `/api/reviews/restaurant/${id}`,
   );
 
   if (!response.ok) {
@@ -12,7 +12,7 @@ export async function getReviewsByRestaurantId(id) {
 
 export async function getReviewsByUserId(id) {
   const response = await fetch(
-    `http://localhost:3000/reviews?userId=${id}`,
+    `/api/reviews/user/${id}`,
   );
 
   if (!response.ok) {

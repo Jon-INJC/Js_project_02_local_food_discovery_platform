@@ -10,9 +10,12 @@ import {
   setMenuItem,
 } from "../../api/menuAPI";
 import ConfirmationModal from "../modalsAndMessages/confirmationModal";
+import { useMenu } from "../../context_API/menuContextProvider";
+import { useContext } from "react";
+import { RestaurantContext } from "../../context_API/restaurantContextProvider";
 function AddMenu() {
-  const [isHouseSpecial, setIsHouseSpecial] = useState(false);
-  const [isTodaysSpecial, setIsTodaysSpecial] = useState(false);
+  const { refetchMenu } = useMenu();
+  const { restaurant } = useContext(RestaurantContext);
   const [menuCatagories, setMenuCatagories] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -32,7 +35,17 @@ function AddMenu() {
   }, []);
 
   const { control, register, handleSubmit, setError, formState, reset } =
-    useForm();
+    useForm({
+      defaultValues: {
+        name: "",
+        categoryId: 0,
+        price: "",
+        description: "",
+        image: null,
+        isHouseSpecial: false,
+        isTodaysSpecial: false,
+      },
+    });
   const { errors } = formState;
 
   const onSubmit = async (data) => {
@@ -50,24 +63,22 @@ function AddMenu() {
           setIsSubmitting(false);
           return;
         }
-        data.houseSpecial = isHouseSpecial;
-        data.todaysSpecial = isTodaysSpecial;
         const payload = new FormData();
-        for (const [key, value] of Object.entries(data)) {
+        for (const [key, value] of Object.entries({restaurantId: restaurant.id, ...data})) {
           payload.append(key, value);
         }
-        menuItemData = Object.fromEntries(await setMenuItem(payload));
+        menuItemData = await setMenuItem(payload);
 
-        if (menuItemData && menuItemData.Success) {
+        if (menuItemData && menuItemData.itemId) {
           setConfirmationMessage({
             header: "Dish Published Successfully!",
-            message: "Your new culinary creation has been added to the restaurant menu. It is now live and visible to your patrons.",
+            message:
+              "Your new culinary creation has been added to the restaurant menu. It is now live and visible to your patrons.",
             type: "success",
           });
           setIsModalOpen(true);
           reset();
-          setIsHouseSpecial(false);
-          setIsTodaysSpecial(false);
+          refetchMenu();
         }
         setIsSubmitting(false);
       } catch (err) {
@@ -77,14 +88,6 @@ function AddMenu() {
         });
       }
     }, 2000);
-  };
-
-  const handleToggle = (i) => {
-    if (i === 1) {
-      setIsHouseSpecial(!isHouseSpecial);
-    } else if (i === 2) {
-      setIsTodaysSpecial(!isTodaysSpecial);
-    }
   };
 
   const handleDiscard = () => {
@@ -116,7 +119,7 @@ function AddMenu() {
           <section className="flex flex-col gap-y-2">
             <span className="text-md font-semibold">Signature Visual</span>
             <Controller
-              name="coverImage"
+              name="image"
               control={control}
               rules={{ required: "Visual Image Is Required" }}
               render={({ field }) => (
@@ -139,17 +142,17 @@ function AddMenu() {
           <section className="flex flex-col gap-y-6 border-b-2 border-outline-variant pb-6">
             <div className="flex flex-col gap-y-2">
               <label
-                htmlFor="dishNomenclature"
+                htmlFor="name"
                 className="text-sm text-on-surface-variant font-bold"
               >
                 Dish Nomenclature
               </label>
               <input
                 type="text"
-                id="dishNomenclature"
+                id="name"
                 placeholder="e.g., Truffle Infused Risotto"
                 required
-                {...register("dishNomenclature", {
+                {...register("name", {
                   required: {
                     value: true,
                     message: "Dish Nomenclature is Required",
@@ -157,7 +160,7 @@ function AddMenu() {
                 })}
                 className="border-b-2 border-outline-variant outline-none focus:ring-0"
               />
-              <Error text={errors.dishNomenclature?.message} />
+              <Error text={errors.name?.message} />
             </div>
             <div className="grid grid-cols-2 gap-x-4">
               <div className="flex flex-col gap-y-2">
@@ -165,65 +168,79 @@ function AddMenu() {
                   htmlFor="category"
                   className="text-sm text-on-surface-variant font-bold"
                 >
-                  Course / Category
+                  Culinary Category
                 </label>
+                <Controller
+                  name="categoryId"
+                  control={control}
+                  rules={{ required: "Restaurant category is Required" }}
+                  render={({ field }) => {
+                    const selectedCategory = menuCatagories.find(
+                      (cat) => String(cat.id) === String(field.value),
+                    );
 
-                <input
-                  list="items-list"
-                  id="category"
-                  placeholder="Select or type..."
-                  required
-                  {...register("category", {
-                    required: {
-                      value: true,
-                      message: "Restaurant category is Required",
-                    },
-                  })}
-                  className="border-b-2 border-outline-variant outline-none focus:ring-0"
+                    return (
+                      <>
+                        <input
+                          list="items-list"
+                          id="categoryId"
+                          placeholder="Select or type..."
+                          value={selectedCategory ? selectedCategory.name : ""}
+                          onChange={(e) => {
+                            const typedValue = e.target.value;
+                            const matched = menuCatagories.find(
+                              (cat) => cat.name === typedValue,
+                            );
+                            // Store the ID if matched; otherwise clear or store empty string so validation catches it
+                            field.onChange(matched ? matched.id : "");
+                          }}
+                          className="border-b-2 border-outline-variant outline-none focus:ring-0"
+                        />
+                        <datalist id="items-list">
+                          {menuCatagories.map((cat) => (
+                            <option key={cat.id} value={cat.name} />
+                          ))}
+                        </datalist>
+                      </>
+                    );
+                  }}
                 />
-                <Error text={errors.category?.message} />
-                <datalist id="items-list">
-                  {menuCatagories.map((category) => (
-                    <option key={category.id} value={category.name}>
-                      {category.name}
-                    </option>
-                  ))}
-                </datalist>
+                <Error text={errors.categoryId?.message} />
               </div>
               <div className="flex flex-col gap-y-2">
                 <label
-                  htmlFor="value"
+                  htmlFor="price"
                   className="text-sm text-on-surface-variant font-bold"
                 >
                   Value
                 </label>
                 <input
                   type="text"
-                  id="value"
+                  id="price"
                   placeholder="e.g., $15.99"
                   required
-                  {...register("value", {
+                  {...register("price", {
                     required: {
                       value: true,
-                      message: "Value is Required",
+                      message: "Price is Required",
                     },
                   })}
                   className="border-b-2 border-outline-variant outline-none focus:ring-0"
                 />
-                <Error text={errors.value?.message} />
+                <Error text={errors.price?.message} />
               </div>
             </div>
             <div className="flex flex-col gap-y-2">
               <label
-                htmlFor="narrative"
+                htmlFor="description"
                 className="text-sm text-on-surface-variant font-bold"
               >
                 Culinary Narrative
               </label>
               <textarea
-                id="narrative"
+                id="description"
                 placeholder="Describe the culinary story behind this dish..."
-                {...register("narrative", {
+                {...register("description", {
                   required: {
                     value: true,
                     message: "Culinary narrative is Required",
@@ -234,44 +251,63 @@ function AddMenu() {
             </div>
           </section>
           <section className="flex flex-col gap-y-2 py-6 border-b border-outline-variant">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-on-surface-variant font-semibold">
-                Designate as House Special
-              </span>
-              <button
-                type="button"
-                className={`w-12.5 h-6 rounded-full cursor-pointer shadow-md relative transition-colors duration-200 ${
-                  isHouseSpecial ? "bg-primary" : "bg-surface-container-highest"
-                }`}
-                onClick={() => handleToggle(1)}
-              >
-                <div
-                  className={`w-5 h-5 bg-on-tertiary rounded-full absolute top-0.5 left-0.5 transition-transform duration-200 shadow-sm ${
-                    isHouseSpecial ? "translate-x-7" : "translate-x-0"
-                  }`}
-                ></div>
-              </button>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-on-surface-variant font-semibold">
-                Feature as Today's Special
-              </span>
-              <button
-                type="button"
-                className={`w-12.5 h-6 rounded-full cursor-pointer shadow-md relative transition-colors duration-200 ${
-                  isTodaysSpecial
-                    ? "bg-primary"
-                    : "bg-surface-container-highest"
-                }`}
-                onClick={() => handleToggle(2)}
-              >
-                <div
-                  className={`w-5 h-5 bg-on-tertiary rounded-full absolute top-0.5 left-0.5 transition-transform duration-200 shadow-sm ${
-                    isTodaysSpecial ? "translate-x-7" : "translate-x-0"
-                  }`}
-                ></div>
-              </button>
-            </div>
+            <Controller
+              name="isHouseSpecial"
+              control={control}
+              render={({ field }) => (
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-on-surface-variant font-semibold">
+                    Designate as House Special
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={field.value}
+                    onClick={() => field.onChange(!field.value)}
+                    className={`w-12.5 h-6 rounded-full cursor-pointer shadow-md relative transition-colors duration-200 ${
+                      field.value
+                        ? "bg-primary"
+                        : "bg-surface-container-highest"
+                    }`}
+                  >
+                    <div
+                      className={`w-5 h-5 bg-on-tertiary rounded-full absolute top-0.5 left-0.5 transition-transform duration-200 shadow-sm ${
+                        field.value ? "translate-x-7" : "translate-x-0"
+                      }`}
+                    />
+                  </button>
+                </div>
+              )}
+            />
+
+            <Controller
+              name="isTodaysSpecial"
+              control={control}
+              render={({ field }) => (
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-on-surface-variant font-semibold">
+                    Feature as Today's Special
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={field.value}
+                    onClick={() => field.onChange(!field.value)}
+                    className={`w-12.5 h-6 rounded-full cursor-pointer shadow-md relative transition-colors duration-200 ${
+                      field.value
+                        ? "bg-primary"
+                        : "bg-surface-container-highest"
+                    }`}
+                  >
+                    <div
+                      className={`w-5 h-5 bg-on-tertiary rounded-full absolute top-0.5 left-0.5 transition-transform duration-200 shadow-sm ${
+                        field.value ? "translate-x-7" : "translate-x-0"
+                      }`}
+                    />
+                  </button>
+                </div>
+              )}
+            />
           </section>
           <div className="py-6 flex flex-row-reverse gap-6">
             <button
@@ -291,9 +327,9 @@ function AddMenu() {
             </button>
           </div>
         </form>
-        <ConfirmationModal 
-          isOpen={isModalOpen} 
-          onClose={() => setIsModalOpen(false)} 
+        <ConfirmationModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
           confirmationMessage={confirmationMessage}
         />
       </div>

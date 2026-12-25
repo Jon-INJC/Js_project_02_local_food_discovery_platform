@@ -22,7 +22,7 @@ function SavedRestaurant({ saved }) {
     }
     loadRelatedData();
   });
-  console.log(savedrestaurants);
+
   return (
     <section className="w-screen max-w-4xl px-6 mx-auto border-b-2 border-solid border-outline-variant pb-10">
       <div className="container flex flex-col gap-6">
@@ -45,6 +45,7 @@ function SavedRestaurant({ saved }) {
               if (index == 0) {
                 return (
                   <SavedRestaurantCard
+                    key={index}
                     image={
                       item.coverImage ||
                       "https://placehold.co/600x400/orange/white"
@@ -57,6 +58,7 @@ function SavedRestaurant({ saved }) {
               }
               return (
                 <SavedRestaurantCard
+                  key={index}
                   image={
                     item.coverImage ||
                     "https://placehold.co/600x400/orange/white"

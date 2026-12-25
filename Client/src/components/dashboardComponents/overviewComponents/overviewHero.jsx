@@ -5,10 +5,7 @@ import { useMenu } from "../../../context_API/menuContextProvider";
 import Skeleton from "react-loading-skeleton";
 function OverviewHero() {
 
-  const { menuItems, loading } = useMenu();
-
-  const likeCount = calculateTotalLikes(menuItems);
-  const todaysSpecial = findTodaysSpecial(menuItems);
+  const { menuItems, likeCount, todaysSpecial, loading } = useMenu();
 
   return (
     <div className="container mt-7 flex flex-col gap-y-15">
@@ -77,23 +74,6 @@ function OverviewSpecialCard(props) {
       </div>
     </div>
   );
-}
-
-function calculateTotalLikes(menuitems){
-  let totalCount = 0;
-
-  menuitems.map(item => {
-    if(item.likesCount){
-      totalCount+= item.likesCount;
-    }
-  })
-
-  return totalCount;
-}
-
-function findTodaysSpecial(menuItems){
-  const special = menuItems.find(item => item.isTodaySpecial == true);
-  return special;
 }
 
 export default OverviewHero;

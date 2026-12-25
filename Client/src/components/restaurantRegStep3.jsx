@@ -7,7 +7,9 @@ import { useContext, useState } from "react";
 import Spinner from "./spinner";
 import PopUpMessage from "./modalsAndMessages/popUpMessage";
 import { RestaurantContext } from "../context_API/restaurantContextProvider";
+import { UserContext } from "../context_API/userContextProvider";
 function RegStep3() {
+  const { user } = useContext(UserContext);
   const { setRestaurantValue } = useContext(RestaurantContext);
   const navigate = useNavigate();
   const { register, handleSubmit, setError, formState } = useFormContext();
@@ -39,10 +41,12 @@ function RegStep3() {
           return;
         }
         const payload = new FormData();
-        for (const [key, value] of Object.entries(data)) {
-          payload.append(key, value);
+        for (const [key, value] of Object.entries({ownerId: user ? user._id : null, ...data})) {
+          if (key !== "ownerName") {
+            payload.append(key, value);
+          }
         }
-        restaurantData = Object.fromEntries(await setRestaurant(payload));
+        restaurantData = await setRestaurant(payload);
 
         if (restaurantData) {
           setIsSubmitting(false);
@@ -64,6 +68,7 @@ function RegStep3() {
           type: "manual",
           message: err.message || "An unexpected error occurred",
         });
+        setIsSubmitting(false);
       }
     }, 2000);
   };
@@ -102,39 +107,12 @@ function RegStep3() {
             <input
               type="text"
               id="ownerName"
-              placeholder="Jane Doe"
-              required
-              {...register("ownerName", {
-                required: {
-                  value: true,
-                  message: "Owner Name is Required",
-                },
-              })}
-              className="border-b-2 border-outline-variant outline-none focus:ring-0"
+              value={user?.name ?? ""}
+              disabled
+              readOnly
+              className="border-b-2 border-outline-variant outline-none focus:ring-0 bg-surface-variant/30 text-on-surface-variant cursor-not-allowed"
             />
             <Error text={errors.ownerName?.message} />
-          </div>
-          <div className="flex flex-col gap-y-2">
-            <label
-              htmlFor="dashPassword"
-              className="text-sm text-on-surface-variant font-bold"
-            >
-              Dashboard Password
-            </label>
-            <input
-              type="password"
-              id="dashPassword"
-              placeholder="*******"
-              required
-              {...register("dashPassword", {
-                required: {
-                  value: true,
-                  message: "Password is Required",
-                },
-              })}
-              className="border-b-2 border-outline-variant outline-none focus:ring-0"
-            />
-            <Error text={errors.dashPassword?.message} />
           </div>
           <div className="flex flex-col gap-y-2">
             <label
