@@ -15,7 +15,7 @@ function DashReview() {
   const posetiveFeedback = calculatePosetiveFeedback(reviews);
 
   useEffect(() => {
-    const restaurantId = Array.isArray(restaurant) ? restaurant[0]?.id : restaurant?.id;
+    const restaurantId = restaurant?._id;
     if (!restaurantId) return;
 
     getReviewsByRestaurantId(restaurantId)

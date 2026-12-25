@@ -6,7 +6,7 @@ async function handleResponse(response, errorMessage) {
 }
 
 export async function getCuratedCollections() {
-  const response = await fetch("http://localhost:3000/curatedCollections");
+  const response = await fetch("/api/curatedCollections");
 
   if (!response.ok) {
     throw new Error("Failed to fetch curated collections");
@@ -16,9 +16,7 @@ export async function getCuratedCollections() {
 }
 
 export async function getFeaturedRestaurants() {
-  const response = await fetch(
-    "http://localhost:3000/restaurants?isFeatured=true",
-  );
+  const response = await fetch("/api/restaurants/featured");
 
   if (!response.ok) {
     throw new Error("Failed to fetch featured restaurants");
@@ -28,7 +26,7 @@ export async function getFeaturedRestaurants() {
 }
 
 export async function getRestaurant(id) {
-  const response = await fetch(`http://localhost:3000/restaurants/${id}`);
+  const response = await fetch(`/api/restaurants/${id}`);
 
   if (!response.ok) {
     throw new Error("Failed to fetch restaurant");
@@ -49,9 +47,20 @@ export async function getRestaurantByName(name) {
   return response.json();
 }
 
-export async function setRestaurant(data) {
-  console.log(data);
-  return data;
+export async function setRestaurant(payload) {
+  const isFormData = payload instanceof FormData;
+  console.log(payload);
+
+  const response = await fetch(`/api/restaurants`, {
+    method: "POST",
+    headers: isFormData
+      ? undefined
+      : {
+          "Content-Type": "application/json",
+        },
+    body: isFormData ? payload : JSON.stringify(payload),
+  });
+  return response.json();
 }
 
 export async function getRestaurantSaves(id) {
@@ -67,9 +76,7 @@ export async function getRestaurantSaves(id) {
 }
 
 export async function getRestaurantByOwnerId(id) {
-  const response = await fetch(
-    `http://localhost:3000/restaurants?ownerId=${id}`,
-  );
+  const response = await fetch(`/api/restaurants/owner/${id}`);
 
   if (!response.ok) {
     throw new Error("Failed to fetch restaurant");
@@ -79,9 +86,7 @@ export async function getRestaurantByOwnerId(id) {
 }
 
 export async function getSavedRestaurantByUserId(id) {
-  const response = await fetch(
-    `http://localhost:3000/restaurantSaves?userId=${id}`,
-  );
+  const response = await fetch(`/api/restaurantSaves/user/${id}`);
 
   if (!response.ok) {
     throw new Error("Failed to fetch restaurant");
@@ -94,16 +99,18 @@ export async function searchRestaurants({ query = "", category = "" } = {}) {
   const params = new URLSearchParams();
 
   if (query.trim()) {
-    params.set("name:contains", query.trim());
+    params.set("q", query.trim());
   }
 
-  if (category) {
-    params.set("category:contains", category);
+  if (category.trim()) {
+    params.set("category", category.trim());
   }
 
-  const response = await fetch(
-    `http://localhost:3000/restaurants?${params.toString()}`,
-  );
+  const queryString = params.toString();
+  const url = queryString
+    ? `/api/searchRestaurent?${queryString}`
+    : "/api/searchRestaurent";
 
+  const response = await fetch(url);
   return handleResponse(response, "Failed to search restaurants");
 }

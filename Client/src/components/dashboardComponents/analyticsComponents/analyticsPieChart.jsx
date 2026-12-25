@@ -5,22 +5,13 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from "recharts";
 function getTotalValues(events) {
   if (!events || events.length === 0) return [];
 
-  // 1. Filter events from the last 30 days
-  const thirtyDaysAgo = new Date();
-  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-  const filteredEvents = events.filter((event) => {
-    const eventDate = new Date(event.createdAt);
-    return eventDate >= thirtyDaysAgo;
-  });
-
   const totals = [
     { name: "Restaurant View", value: 45, color: "#A63A00" },
     { name: "Menu View", value: 30, color: "#333333" },
     { name: "Menu Item View", value: 15, color: "#8C6F64" },
   ];
 
-  filteredEvents.forEach((event) => {
+  events.forEach((event) => {
     if (event.eventType === "restaurant_view") {
       totals[0].value += 1;
     } else if (event.eventType === "menu_view") {

@@ -689,7 +689,7 @@
       "userId": 1,
       "eventType": "restaurant_view",
       "menuItemId": null,
-      "createdAt": "2026-09-01T09:10:00Z"
+      "createdAt": "2026-12-01T09:10:00Z"
     },
     {
       "id": 2,
@@ -697,7 +697,7 @@
       "userId": 2,
       "eventType": "menu_view",
       "menuItemId": null,
-      "createdAt": "2026-09-01T10:15:00Z"
+      "createdAt": "2026-12-01T10:15:00Z"
     },
     {
       "id": 3,
@@ -705,7 +705,7 @@
       "userId": 3,
       "eventType": "menu_item_view",
       "menuItemId": 4,
-      "createdAt": "2026-09-02T12:30:00Z"
+      "createdAt": "2026-12-02T12:30:00Z"
     },
     {
       "id": 4,
@@ -713,7 +713,7 @@
       "userId": 4,
       "eventType": "menu_item_view",
       "menuItemId": 1,
-      "createdAt": "2026-09-03T14:20:00Z"
+      "createdAt": "2026-12-03T14:20:00Z"
     },
     {
       "id": 5,
@@ -721,7 +721,7 @@
       "userId": 1,
       "eventType": "restaurant_view",
       "menuItemId": null,
-      "createdAt": "2026-09-04T16:45:00Z"
+      "createdAt": "2026-12-04T16:45:00Z"
     },
     {
       "id": 6,
@@ -729,7 +729,7 @@
       "userId": 2,
       "eventType": "menu_item_view",
       "menuItemId": 4,
-      "createdAt": "2026-09-05T11:00:00Z"
+      "createdAt": "2026-12-05T11:00:00Z"
     },
     {
       "id": 7,
@@ -737,7 +737,7 @@
       "userId": 3,
       "eventType": "menu_view",
       "menuItemId": null,
-      "createdAt": "2026-09-06T13:10:00Z"
+      "createdAt": "2026-12-06T13:10:00Z"
     },
     {
       "id": 8,
@@ -745,7 +745,7 @@
       "userId": 4,
       "eventType": "restaurant_view",
       "menuItemId": null,
-      "createdAt": "2026-09-07T15:30:00Z"
+      "createdAt": "2026-12-07T15:30:00Z"
     },
     {
       "id": 9,
@@ -753,7 +753,7 @@
       "userId": 1,
       "eventType": "restaurant_view",
       "menuItemId": null,
-      "createdAt": "2026-09-01T12:00:00Z"
+      "createdAt": "2026-12-01T12:00:00Z"
     },
     {
       "id": 10,
@@ -761,7 +761,7 @@
       "userId": 3,
       "eventType": "menu_view",
       "menuItemId": null,
-      "createdAt": "2026-09-02T15:20:00Z"
+      "createdAt": "2026-12-02T15:20:00Z"
     },
     {
       "id": 11,
@@ -769,7 +769,7 @@
       "userId": 4,
       "eventType": "menu_item_view",
       "menuItemId": 8,
-      "createdAt": "2026-09-03T18:10:00Z"
+      "createdAt": "2026-12-03T18:10:00Z"
     },
     {
       "id": 12,
@@ -777,7 +777,7 @@
       "userId": 2,
       "eventType": "restaurant_view",
       "menuItemId": null,
-      "createdAt": "2026-09-03T11:30:00Z"
+      "createdAt": "2026-12-03T11:30:00Z"
     },
     {
       "id": 13,
@@ -785,7 +785,7 @@
       "userId": 4,
       "eventType": "menu_item_view",
       "menuItemId": 12,
-      "createdAt": "2026-09-04T13:45:00Z"
+      "createdAt": "2026-12-04T13:45:00Z"
     },
     {
       "id": 14,
@@ -793,7 +793,7 @@
       "userId": 1,
       "eventType": "restaurant_view",
       "menuItemId": null,
-      "createdAt": "2026-09-05T08:30:00Z"
+      "createdAt": "2026-12-05T08:30:00Z"
     },
     {
       "id": 15,
@@ -801,7 +801,7 @@
       "userId": 3,
       "eventType": "menu_view",
       "menuItemId": null,
-      "createdAt": "2026-09-06T09:15:00Z"
+      "createdAt": "2026-12-06T09:15:00Z"
     },
     {
       "id": 16,
@@ -809,7 +809,7 @@
       "userId": 4,
       "eventType": "menu_item_view",
       "menuItemId": 13,
-      "createdAt": "2026-09-07T10:00:00Z"
+      "createdAt": "2026-12-07T10:00:00Z"
     },
     {
       "id": 17,
@@ -817,7 +817,7 @@
       "userId": 1,
       "eventType": "menu_item_view",
       "menuItemId": 15,
-      "createdAt": "2026-09-08T10:30:00Z"
+      "createdAt": "2026-12-08T10:30:00Z"
     },
     {
       "id": 18,
@@ -825,7 +825,7 @@
       "userId": 2,
       "eventType": "restaurant_view",
       "menuItemId": null,
-      "createdAt": "2026-09-09T16:00:00Z"
+      "createdAt": "2026-12-09T16:00:00Z"
     },
     {
       "id": 19,
@@ -833,7 +833,7 @@
       "userId": 3,
       "eventType": "menu_item_view",
       "menuItemId": 14,
-      "createdAt": "2026-09-10T17:30:00Z"
+      "createdAt": "2026-12-10T17:30:00Z"
     },
     {
       "id": 20,
@@ -841,7 +841,7 @@
       "userId": 1,
       "eventType": "menu_item_view",
       "menuItemId": 4,
-      "createdAt": "2026-09-10T17:30:00Z"
+      "createdAt": "2026-12-10T17:30:00Z"
     }
   ],
 

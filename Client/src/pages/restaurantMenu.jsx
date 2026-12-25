@@ -2,10 +2,13 @@ import Nav from "../components/navBar";
 import Footer from "../components/footer";
 import MenuHero from "../components/restaurantMenuComponents/menuHero";
 import MenuCategory from "../components/restaurantMenuComponents/menuCategory";
-import { useLocation, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { getRestaurant } from "../api/restaurantAPI";
 import { useEffect, useState } from "react";
-import { getRestaurantMenuCatagory, getRestaurantMenuItems } from "../api/menuAPI";
+import {
+  getRestaurantMenuCatagory,
+  getRestaurantMenuItems,
+} from "../api/menuAPI";
 import Skeleton from "react-loading-skeleton";
 function Menu() {
   const { restaurantId } = useParams();
@@ -19,40 +22,42 @@ function Menu() {
     if (!restaurantId) return;
 
     const fetchUserData = async () => {
-        setLoading(true);
-        try {
-          const [res, menu] = await Promise.all([
-            getRestaurant(restaurantId),
-            getRestaurantMenuItems(restaurantId),
-          ]);
-    
-          setRestaurant(res || {});
-          setMenuItems(menu || []);
+      setLoading(true);
+      try {
+        const [res, menu] = await Promise.all([
+          getRestaurant(restaurantId),
+          getRestaurantMenuItems(restaurantId),
+        ]);
 
-          if (menu && menu.length > 0) {
+        setRestaurant(res || {});
+        setMenuItems(menu.items || []);
+
+        if (menu.items && menu.items.length > 0) {
           const uniqueCategoryIds = [
-            ...new Set(menu.map((item) => item.categoryId).filter(Boolean)),
+            ...new Set(
+              menu.items.map((item) => item.categoryId).filter(Boolean),
+            ),
           ];
 
           const categories = await Promise.all(
-            uniqueCategoryIds.map((id) => getRestaurantMenuCatagory(id))
+            uniqueCategoryIds.map((id) => getRestaurantMenuCatagory(id)),
           );
 
           setMenuCategories(categories);
         }
-        } catch (err) {
-          console.error("Failed to load user data:", err);
-        } finally {
-          setLoading(false);
-        }
-      };
-    
-      fetchUserData();
+      } catch (err) {
+        console.error("Failed to load user data:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUserData();
   }, [restaurantId]);
 
   const filteredItems = menuItems.filter(
-  (item) => categoryId === null || String(item.categoryId) === String(categoryId)
-);
+    (item) => categoryId === null || item.categoryId == categoryId,
+  );
 
   const handleCategoryClick = (categoryId) => {
     setCategoryId(categoryId);
@@ -60,23 +65,26 @@ function Menu() {
 
   return (
     <>
-    <div className="min-h-screen flex flex-col">
-      <Nav />
-      <main className="grow p-6 md:p-10 bg-on-tertiary">
-        <section className="w-full max-w-4xl md:px-6 mx-auto">
-          <MenuHero
-            image={restaurant.coverImage}
-            unknown={restaurant.category}
-            name={restaurant.name}
-            description={restaurant.description}
-            time="Wed - Sun, 18:00 - 23:00"
-            location={restaurant.location?.city}
-            rating={restaurant.rating}
-            reviews={restaurant.reviewCount}
-          />
-          <MenuCategory categories={menuCategories} onCategoryClick={handleCategoryClick} />
-        </section>
-        <section className="w-full max-w-4xl px-6 mt-6 mx-auto">
+      <div className="min-h-screen flex flex-col">
+        <Nav />
+        <main className="grow p-6 md:p-10 bg-on-tertiary">
+          <section className="w-full max-w-4xl md:px-6 mx-auto">
+            <MenuHero
+              image={restaurant.coverImage}
+              unknown={restaurant.category}
+              name={restaurant.name}
+              description={restaurant.description}
+              time="Wed - Sun, 18:00 - 23:00"
+              location={restaurant.location?.city}
+              rating={restaurant.rating}
+              reviews={restaurant.reviewCount}
+            />
+            <MenuCategory
+              categories={menuCategories}
+              onCategoryClick={handleCategoryClick}
+            />
+          </section>
+          <section className="w-full max-w-4xl px-6 mt-6 mx-auto">
             <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4">
               {loading
                 ? Array.from({ length: 4 }).map((_, index) => (
@@ -95,9 +103,9 @@ function Menu() {
                     />
                   ))}
             </div>
-        </section>
-      </main>
-      <Footer />
+          </section>
+        </main>
+        <Footer />
       </div>
     </>
   );
@@ -117,30 +125,42 @@ const MenuCardSkeleton = () => (
   </div>
 );
 
-const MenuCard = ({ image, name, description, price, likes, isHouseSpecial, isTodaySpecial }) => {
+const MenuCard = ({
+  image,
+  name,
+  description,
+  price,
+  likes,
+  isHouseSpecial,
+  isTodaySpecial,
+}) => {
   if (isHouseSpecial || isTodaySpecial) {
-  return (
-    <div className="flex flex-col relative">
-      <p className="absolute top-2 left-2 px-3 bg-surface-container-lowest border-2 border-outline-variant text-sm text-on-surface rounded-sm">
-        Signature
-      </p>
-      <img src={image} alt="" className="w-full max-h-50 object-cover" />
-      <div className="flex justify-between">
-        <h3 className="text-left text-2xl font-bold font-main-header">{name}</h3>
-        <p className="text-xs text-on-surface">${price.toFixed(2)}</p>
+    return (
+      <div className="flex flex-col relative">
+        <p className="absolute top-2 left-2 px-3 bg-surface-container-lowest border-2 border-outline-variant text-sm text-on-surface rounded-sm">
+          Signature
+        </p>
+        <img src={image} alt="" className="w-full max-h-50 object-cover" />
+        <div className="flex justify-between">
+          <h3 className="text-left text-2xl font-bold font-main-header">
+            {name}
+          </h3>
+          <p className="text-xs text-on-surface">${price.toFixed(2)}</p>
+        </div>
+        <div className="flex justify-between">
+          <p className="text-xs text-on-surface-variant">{description}</p>
+          <p className="text-xs text-on-surface">{likes}</p>
+        </div>
       </div>
-      <div className="flex justify-between">
-        <p className="text-xs text-on-surface-variant">{description}</p>
-        <p className="text-xs text-on-surface">{likes}</p>
-      </div>
-    </div>
-  );
+    );
   } else {
     return (
       <div className="flex flex-col">
         <img src={image} alt="" className="w-full max-h-50 object-cover" />
         <div className="flex justify-between">
-          <h3 className="text-left text-2xl font-bold font-main-header">{name}</h3>
+          <h3 className="text-left text-2xl font-bold font-main-header">
+            {name}
+          </h3>
           <p className="text-xs text-on-surface">{price}</p>
         </div>
         <div className="flex justify-between">

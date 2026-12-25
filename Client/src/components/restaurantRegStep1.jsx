@@ -29,7 +29,7 @@ function RegStep1() {
 
   const handleNext = async () => {
     const isValid = await trigger([
-      "restaurantName",
+      "name",
       "category",
       "location",
       "description",

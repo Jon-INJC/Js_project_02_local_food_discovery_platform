@@ -5,23 +5,14 @@ import Skeleton from "react-loading-skeleton";
 function getTotalValues(events){
   if (!events || events.length === 0) return [];
 
-  // 1. Filter events from the last 30 days
-  const thirtyDaysAgo = new Date();
-  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-  const filteredEvents = events.filter((event) => {
-    const eventDate = new Date(event.createdAt);
-    return eventDate >= thirtyDaysAgo;
-  });
-
   const totals = {
-    totalView: filteredEvents.length,
+    totalView: events.length,
     totalMenuView: 0,
     totalMenuItemView: 0,
     totalRestaurantView: 0
   }
 
-  filteredEvents.forEach(event => {
+  events.forEach(event => {
     if (event.eventType === "restaurant_view") {
       totals.totalRestaurantView += 1;
     } else if (event.eventType === "menu_view") {
