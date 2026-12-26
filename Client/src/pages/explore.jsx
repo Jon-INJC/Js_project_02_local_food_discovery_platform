@@ -97,6 +97,8 @@ function Explore() {
     };
   }, [query, category]);
 
+  console.log("restaurants:", restaurants);
+
   const navigation = useNavigate();
 
   const links = [
@@ -141,14 +143,14 @@ function Explore() {
 
                 <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4">
                   {searchResults.map((restaurant) => {
-                    const id = restaurant._id ?? restaurant.id;
+
                     return (
                       <RestaurantDisplay
-                        key={id}
+                        key={restaurant._id}
                         restaurant={restaurant}
                         onClick={() => {
                           navigation(
-                            `/menu/${encodeURIComponent(id)}/${encodeURIComponent(restaurant.name)}`,
+                            `/menu/${encodeURIComponent(restaurant._id)}/${encodeURIComponent(restaurant.name)}`,
                           );
                         }}
                       />
@@ -177,11 +179,11 @@ function Explore() {
               <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4">
                 {restaurants.map((restaurant) => (
                   <RestaurantDisplay
-                    key={restaurant.id}
+                    key={restaurant._id}
                     restaurant={restaurant}
                     onClick={() => {
                       navigation(
-                        `/menu/${encodeURIComponent(restaurant.id)}/${encodeURIComponent(restaurant.name)}`,
+                        `/menu/${encodeURIComponent(restaurant._id)}/${encodeURIComponent(restaurant.name)}`,
                       );
                     }}
                   />
