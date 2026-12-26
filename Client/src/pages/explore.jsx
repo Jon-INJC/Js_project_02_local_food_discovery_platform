@@ -97,8 +97,6 @@ function Explore() {
     };
   }, [query, category]);
 
-  console.log("restaurants:", restaurants);
-
   const navigation = useNavigate();
 
   const links = [
